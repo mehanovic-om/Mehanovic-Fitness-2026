@@ -232,6 +232,64 @@
   .t-btns .icon-btn.primary { background: var(--red); color: var(--on-red); }
   .t-btns .icon-btn.primary svg { fill: currentColor; stroke: none; }
 
+  /* ── Lift log (weight × reps under each exercise) ── */
+  .lift { display: flex; align-items: center; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .lift input {
+    width: 58px; height: 30px; border-radius: 9px; border: 0; padding: 0 8px;
+    background: var(--fill); color: var(--fg); font: inherit; font-size: 14px; font-weight: 600;
+    font-variant-numeric: tabular-nums; text-align: center; -moz-appearance: textfield;
+  }
+  .lift input.reps { width: 46px; }
+  .lift input::-webkit-outer-spin-button, .lift input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .lift input::placeholder { color: var(--muted); font-weight: 500; }
+  .lift .x { font-size: 13px; color: var(--muted); }
+  .lift .last { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .lift .last.up { color: var(--gold); font-weight: 600; }
+
+  /* ── Weigh-in page ── */
+  .weigh-form { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; padding: 14px 16px; }
+  .weigh-form input {
+    flex: 1; min-width: 0; height: 48px; border-radius: 12px; border: 0; padding: 0 14px;
+    background: var(--fill); color: var(--fg); font-family: var(--display); font-size: 24px; font-weight: 700;
+    font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+  }
+  .weigh-form input[type="date"] { grid-column: 1 / -1; height: 40px; font-family: var(--font); font-size: 15px; font-weight: 500; letter-spacing: 0; }
+  .btn {
+    height: 48px; padding: 0 20px; border-radius: 12px; flex: none;
+    background: var(--red); color: var(--on-red); font-size: 16px; font-weight: 600; transition: transform .15s;
+  }
+  .btn:active { transform: scale(.95); }
+  .btn.quiet { background: var(--fill); color: var(--fg); height: 40px; font-size: 14px; }
+  .weigh-hint { padding: 0 16px 14px; font-size: 13px; color: var(--muted); }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--line); }
+  .stat { background: var(--card); padding: 14px 16px; }
+  .stat small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: 0.01em; }
+  .stat b { display: block; font-family: var(--display); font-size: 26px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1.15; margin-top: 2px; }
+  .stat span { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .stat .good { color: var(--gold); }
+  .stat .bad { color: var(--red); }
+  .chart { display: block; width: 100%; height: auto; padding: 12px 8px 6px; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .goal { stroke: var(--gold); stroke-width: 2; stroke-dasharray: 7 6; }
+  .chart .avg { stroke: var(--red); stroke-width: 3.5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  .chart .dot { fill: var(--muted); opacity: .55; }
+  .chart text { fill: var(--muted); font-family: var(--font); font-size: 17px; font-variant-numeric: tabular-nums; }
+  .chart .goal-lbl { fill: var(--gold); font-weight: 600; }
+  .chart-legend { display: flex; gap: 16px; justify-content: center; padding: 0 16px 12px; font-size: 12px; color: var(--muted); }
+  .chart-legend i { display: inline-flex; align-items: center; gap: 6px; font-style: normal; }
+  .chart-legend .k { width: 14px; height: 3px; border-radius: 2px; background: var(--red); }
+  .chart-legend .k.d { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); opacity: .55; }
+  .chart-legend .k.g { background: none; border-top: 2px dashed var(--gold); height: 0; }
+  .empty { padding: 22px 16px; text-align: center; font-size: 14px; color: var(--muted); }
+  .hist-row { display: flex; align-items: center; gap: 12px; padding: 11px 10px 11px 16px; position: relative; font-variant-numeric: tabular-nums; }
+  .hist-row + .hist-row::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; height: 1px; background: var(--line); }
+  .hist-row .d { flex: 1; font-size: 15px; }
+  .hist-row .w { font-size: 16px; font-weight: 600; }
+  .hist-row .del { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); }
+  .hist-row .del svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; }
+  .more { display: block; width: 100%; padding: 12px; font-size: 14px; font-weight: 500; color: var(--red); border-top: 1px solid var(--line); }
+  .backup { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -352,7 +410,196 @@
   var KEY = 'mf-sets-v3';
   var state = load(KEY, {});          // { push: { "0": true, ... } }
   var current = load('mf-day', 'push');
-  if (!DAYS.some(function (d) { return d.id === current; })) current = 'push';
+  if (current !== 'weight' && !DAYS.some(function (d) { return d.id === current; })) current = 'push';
+
+  /* ── Dates (local calendar day, YYYY-MM-DD) ── */
+  function pad(n) { return String(n).padStart(2, '0'); }
+  function dayKey(dt) { return dt.getFullYear() + '-' + pad(dt.getMonth() + 1) + '-' + pad(dt.getDate()); }
+  function today() { return dayKey(new Date()); }
+  function parseDay(k) { var p = k.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function daysBetween(a, b) { return Math.round((parseDay(b) - parseDay(a)) / 864e5); }
+  function addDays(k, n) { var d = parseDay(k); d.setDate(d.getDate() + n); return dayKey(d); }
+  var MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  var WK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  function shortDate(k) { var d = parseDay(k); return MON[d.getMonth()] + ' ' + d.getDate(); }
+  function longDate(k) { var d = parseDay(k); return WK[d.getDay()] + ', ' + MON[d.getMonth()] + ' ' + d.getDate() + (d.getFullYear() !== new Date().getFullYear() ? ', ' + d.getFullYear() : ''); }
+  function n1(x) { return (Math.round(x * 10) / 10).toFixed(1); }
+
+  /* ── Lift log: one top set per exercise per day, shared across days by exercise name ── */
+  var LIFT_KEY = 'mf-lifts-v1';
+  var lifts = load(LIFT_KEY, {});     // { "Bench Press": { "2026-11-28": { w: 185, r: 8 } } }
+  function loggable(day, e) { return day.id !== 'abs' && !/sec/.test(e[1]) && e[0] !== 'Dead Hang'; }
+  function lastBefore(name, k) {
+    var log = lifts[name] || {}, best = null;
+    for (var d in log) if (d < k && (!best || d > best)) best = d;
+    return best ? log[best] : null;
+  }
+  function lastText(name) {
+    var prev = lastBefore(name, today()), cur = (lifts[name] || {})[today()];
+    if (!prev) return { t: cur ? 'First log' : 'No log yet', up: false };
+    var up = !!(cur && cur.w != null && cur.r != null && (cur.w > prev.w || (cur.w === prev.w && cur.r > prev.r)));
+    return { t: (up ? '↑ beat last ' : 'Last ') + (prev.w != null ? prev.w : '–') + ' × ' + (prev.r != null ? prev.r : '–'), up: up };
+  }
+  function liftHtml(day, e) {
+    if (!loggable(day, e)) return '';
+    var cur = (lifts[e[0]] || {})[today()] || {}, lt = lastText(e[0]);
+    return '<div class="lift" data-ex="' + esc(e[0]) + '">' +
+      '<input class="wt" type="number" inputmode="decimal" step="0.5" min="0" placeholder="lb" aria-label="' + esc(e[0]) + ' weight in pounds" value="' + (cur.w != null ? cur.w : '') + '">' +
+      '<span class="x">×</span>' +
+      '<input class="reps" type="number" inputmode="numeric" step="1" min="0" placeholder="reps" aria-label="' + esc(e[0]) + ' reps" value="' + (cur.r != null ? cur.r : '') + '">' +
+      '<span class="last' + (lt.up ? ' up' : '') + '">' + esc(lt.t) + '</span></div>';
+  }
+  function saveLift(box) {
+    var name = box.dataset.ex, k = today();
+    var w = parseFloat(box.querySelector('.wt').value), r = parseInt(box.querySelector('.reps').value, 10);
+    lifts[name] = lifts[name] || {};
+    if (isNaN(w) && isNaN(r)) delete lifts[name][k];
+    else lifts[name][k] = { w: isNaN(w) ? null : w, r: isNaN(r) ? null : r };
+    save(LIFT_KEY, lifts);
+    var lt = lastText(name), el = box.querySelector('.last');
+    el.textContent = lt.t; el.classList.toggle('up', lt.up);
+  }
+
+  /* ── Bodyweight log ── */
+  var BW_KEY = 'mf-bodyweight-v1', GOAL = 215;
+  var bw = load(BW_KEY, null);         // { "2026-11-28": 237.6 }
+  if (!bw) { bw = { '2026-11-28': 237.6 }; save(BW_KEY, bw); }   // RENPHO scan, Nov 28 2026
+  var histOpen = false;
+  function bwDays() { return Object.keys(bw).sort(); }
+  function avgRange(from, to) {        // inclusive day keys
+    var s = 0, c = 0;
+    for (var k in bw) if (k >= from && k <= to) { s += bw[k]; c++; }
+    return c ? { v: s / c, c: c } : null;
+  }
+  function rollingAvg(k) { return avgRange(addDays(k, -6), k); }
+  function trend() {                   // lb/week from a least squares fit of the last 28 days
+    var ks = bwDays(); if (!ks.length) return null;
+    var end = ks[ks.length - 1], start = addDays(end, -27);
+    var pts = ks.filter(function (k) { return k >= start; });
+    if (pts.length < 4 || daysBetween(pts[0], end) < 13) return null;
+    var xs = pts.map(function (k) { return daysBetween(pts[0], k); }), ys = pts.map(function (k) { return bw[k]; });
+    var n = xs.length, mx = xs.reduce(function (a, b) { return a + b; }) / n, my = ys.reduce(function (a, b) { return a + b; }) / n;
+    var num = 0, den = 0;
+    for (var i = 0; i < n; i++) { num += (xs[i] - mx) * (ys[i] - my); den += (xs[i] - mx) * (xs[i] - mx); }
+    return den ? num / den * 7 : null;
+  }
+
+  function chartSvg() {
+    var ks = bwDays(); if (!ks.length) return '';
+    var last = ks[ks.length - 1], first = ks[0];
+    if (daysBetween(first, last) > 120) first = addDays(last, -120);
+    var shown = ks.filter(function (k) { return k >= first; });
+    var span = Math.max(daysBetween(first, last), 14);
+    var W = 600, H = 300, L = 50, R = 14, T = 26, B = 34;
+    var vals = shown.map(function (k) { return bw[k]; }).concat([GOAL]);
+    var lo = Math.floor(Math.min.apply(null, vals) - 2), hi = Math.ceil(Math.max.apply(null, vals) + 2);
+    function x(k) { return L + (W - L - R) * daysBetween(first, k) / span; }
+    function y(v) { return T + (H - T - B) * (hi - v) / (hi - lo); }
+    var s = '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Bodyweight chart with 7-day average and 215 lb goal">';
+    var step = (hi - lo) > 24 ? 10 : 5;
+    for (var g = Math.ceil(lo / step) * step; g <= hi; g += step) {
+      s += '<line class="grid" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(g) + '" y2="' + y(g) + '"/>' +
+        '<text x="' + (L - 6) + '" y="' + (y(g) + 4) + '" text-anchor="end">' + g + '</text>';
+    }
+    s += '<line class="goal" x1="' + L + '" x2="' + (W - R) + '" y1="' + y(GOAL) + '" y2="' + y(GOAL) + '"/>' +
+      '<text class="goal-lbl" x="' + (W - R) + '" y="' + (y(GOAL) - 6) + '" text-anchor="end">Goal ' + GOAL + '</text>';
+    shown.forEach(function (k) { s += '<circle class="dot" cx="' + x(k) + '" cy="' + y(bw[k]) + '" r="5"/>'; });
+    var line = shown.map(function (k, i) { return (i ? 'L' : 'M') + x(k).toFixed(1) + ' ' + y(rollingAvg(k).v).toFixed(1); }).join(' ');
+    if (shown.length > 1) s += '<path class="avg" d="' + line + '"/>';
+    s += '<text x="' + L + '" y="' + (H - 6) + '">' + shortDate(first) + '</text>' +
+      '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + shortDate(last) + '</text></svg>';
+    return s;
+  }
+
+  function showWeight() {
+    var ks = bwDays(), t = today(), last = ks[ks.length - 1];
+    var avg7 = last ? rollingAvg(last) : null;
+    var prev7 = last ? avgRange(addDays(last, -13), addDays(last, -7)) : null;
+    var pace = trend(), logged = avgRange(addDays(t, -6), t);
+
+    var h = '<section class="page">' +
+      '<div class="day-head"><div><div class="eyebrow">Every morning</div>' +
+      '<h1 class="day-title">Weigh-in</h1><div class="day-sub">Goal ' + GOAL + ' lb · trust the weekly average, not one day</div></div></div>';
+
+    h += '<div class="group"><div class="group-head"><h3>Log</h3><span>after the bathroom, before food</span></div><div class="card">' +
+      '<form class="weigh-form" id="bwForm"><input id="bwVal" type="number" inputmode="decimal" step="0.1" min="80" max="600" placeholder="' + (last ? n1(bw[last]) : '0.0') + '" aria-label="Bodyweight in pounds" value="' + (bw[t] != null ? bw[t] : '') + '">' +
+      '<button class="btn" type="submit">' + (bw[t] != null ? 'Update' : 'Save') + '</button><input id="bwDate" type="date" value="' + t + '" max="' + t + '" aria-label="Date"></form>' +
+      '<div class="weigh-hint" id="bwHint">' + (bw[t] != null ? 'Logged today: ' + n1(bw[t]) + ' lb' : 'Not logged yet today') + ' · ' + (logged ? logged.c : 0) + ' of last 7 days logged</div></div></div>';
+
+    var toGo = avg7 ? avg7.v - GOAL : null, wk = avg7 && prev7 ? avg7.v - prev7.v : null;
+    var proj = '';
+    if (pace != null && toGo != null) {
+      if (toGo <= 0) proj = 'Goal reached';
+      else if (pace < -0.05) { var eta = addDays(last, Math.ceil(toGo / -pace * 7)), ed = parseDay(eta); proj = MON[ed.getMonth()] + ' ' + ed.getFullYear(); }
+      else proj = 'Not losing yet';
+    }
+    h += '<div class="group"><div class="group-head"><h3>Progress</h3></div><div class="card"><div class="stats">' +
+      '<div class="stat"><small>7-day average</small><b>' + (avg7 ? n1(avg7.v) : '–') + '</b><span>' + (avg7 ? avg7.c + ' weigh-in' + (avg7.c === 1 ? '' : 's') : 'log to start') + '</span></div>' +
+      '<div class="stat"><small>vs last week</small><b class="' + (wk == null ? '' : wk < 0 ? 'good' : wk > 0 ? 'bad' : '') + '">' + (wk == null ? '–' : (wk > 0 ? '+' : '') + n1(wk)) + '</b><span>' + (wk == null ? 'needs 2 weeks of logs' : 'lb, average to average') + '</span></div>' +
+      '<div class="stat"><small>To go</small><b>' + (toGo == null ? '–' : toGo <= 0 ? '0.0' : n1(toGo)) + '</b><span>lb to ' + GOAL + '</span></div>' +
+      '<div class="stat"><small>Pace</small><b class="' + (pace == null ? '' : pace < 0 ? 'good' : 'bad') + '">' + (pace == null ? '–' : (pace > 0 ? '+' : '') + n1(pace)) + '</b><span>' + (pace == null ? 'needs 2 weeks of logs' : 'lb/week · ' + proj) + '</span></div>' +
+      '</div></div></div>';
+
+    h += '<div class="group"><div class="group-head"><h3>Trend</h3><span>last 4 months</span></div><div class="card">' + chartSvg() +
+      '<div class="chart-legend"><i><span class="k d"></span>Daily</i><i><span class="k"></span>7-day average</i><i><span class="k g"></span>Goal</i></div></div></div>';
+
+    var rev = ks.slice().reverse(), list = histOpen ? rev : rev.slice(0, 7);
+    h += '<div class="group"><div class="group-head"><h3>History</h3><span>' + ks.length + ' weigh-in' + (ks.length === 1 ? '' : 's') + '</span></div><div class="card">';
+    if (!ks.length) h += '<div class="empty">No weigh-ins yet.</div>';
+    list.forEach(function (k) {
+      h += '<div class="hist-row"><span class="d">' + longDate(k) + '</span><span class="w">' + n1(bw[k]) + '</span>' +
+        '<button type="button" class="del" data-del="' + k + '" aria-label="Delete ' + longDate(k) + '"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>';
+    });
+    if (rev.length > 7) h += '<button type="button" class="more" id="bwMore">' + (histOpen ? 'Show less' : 'Show all ' + rev.length) + '</button>';
+    h += '</div></div>';
+
+    h += '<p class="note">Your logs live on this device only. Export a backup now and then, and import it if you switch phones or clear Safari.</p>' +
+      '<div class="backup"><button type="button" class="btn quiet" id="exportBtn">Export backup</button>' +
+      '<button type="button" class="btn quiet" id="importBtn">Import backup</button>' +
+      '<input type="file" id="importFile" accept="application/json,.json" hidden></div></section>';
+    main.innerHTML = h;
+
+    document.getElementById('bwForm').addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      var v = parseFloat(document.getElementById('bwVal').value), d = document.getElementById('bwDate').value || t;
+      if (isNaN(v) || v < 80 || v > 600) { document.getElementById('bwVal').focus(); return; }
+      bw[d] = Math.round(v * 10) / 10; save(BW_KEY, bw); showWeight(); paintPips();
+    });
+    document.getElementById('bwDate').addEventListener('change', function () {
+      var d = this.value; document.getElementById('bwVal').value = bw[d] != null ? bw[d] : '';
+    });
+    main.querySelectorAll('[data-del]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!confirm('Delete the weigh-in for ' + longDate(b.dataset.del) + '?')) return;
+        delete bw[b.dataset.del]; save(BW_KEY, bw); showWeight(); paintPips();
+      });
+    });
+    var more = document.getElementById('bwMore');
+    if (more) more.addEventListener('click', function () { histOpen = !histOpen; showWeight(); });
+    document.getElementById('exportBtn').addEventListener('click', function () {
+      var blob = new Blob([JSON.stringify({ app: 'mehanovic-fitness', v: 1, bodyweight: bw, lifts: lifts }, null, 1)], { type: 'application/json' });
+      var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mf-backup-' + t + '.json';
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+    });
+    var file = document.getElementById('importFile');
+    document.getElementById('importBtn').addEventListener('click', function () { file.click(); });
+    file.addEventListener('change', function () {
+      var f = file.files && file.files[0]; if (!f) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        try {
+          var data = JSON.parse(rd.result);
+          if (!data || data.app !== 'mehanovic-fitness') throw 0;
+          var k;
+          for (k in (data.bodyweight || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof data.bodyweight[k] === 'number') bw[k] = data.bodyweight[k];
+          for (k in (data.lifts || {})) { lifts[k] = lifts[k] || {}; for (var d in data.lifts[k]) lifts[k][d] = data.lifts[k][d]; }
+          save(BW_KEY, bw); save(LIFT_KEY, lifts); showWeight(); paintPips();
+          alert('Backup imported.');
+        } catch (e) { alert('That file is not a Mehanovic Fitness backup.'); }
+      };
+      rd.readAsText(f);
+    });
+  }
 
   var main = document.getElementById('main');
   var seg = document.getElementById('seg');
@@ -373,6 +620,13 @@
     b.addEventListener('click', function () { show(d.id); });
     seg.appendChild(b);
   });
+  (function () {
+    var b = document.createElement('button');
+    b.type = 'button'; b.id = 'tab-weight'; b.setAttribute('role', 'tab');
+    b.innerHTML = 'Weight<i class="pip" id="pip-weight"></i>';
+    b.addEventListener('click', function () { show('weight'); });
+    seg.appendChild(b);
+  })();
 
   function paintPips() {
     DAYS.forEach(function (d) {
@@ -380,11 +634,18 @@
       p.classList.toggle('on', t.done > 0);
       p.classList.toggle('full', t.done === t.total);
     });
+    var wp = document.getElementById('pip-weight');
+    wp.classList.toggle('on', bw[today()] != null); wp.classList.toggle('full', bw[today()] != null);
   }
 
   /* ── Page ── */
   function show(id) {
     current = id; save('mf-day', id);
+    document.getElementById('tab-weight').setAttribute('aria-selected', id === 'weight' ? 'true' : 'false');
+    if (id === 'weight') {
+      DAYS.forEach(function (d) { document.getElementById('tab-' + d.id).setAttribute('aria-selected', 'false'); });
+      showWeight(); paintPips(); return;
+    }
     var day = DAYS.filter(function (d) { return d.id === id; })[0];
     DAYS.forEach(function (d) { document.getElementById('tab-' + d.id).setAttribute('aria-selected', d.id === id ? 'true' : 'false'); });
     var s = state[id] || {}, n = 0, hasBadges = false;
@@ -406,7 +667,7 @@
         h += '<div class="row' + (g.c ? ' has-badge' : '') + '">';
         if (g.c) h += '<div class="badge' + ((e[4] ? e[4] === 'c' : g.solid) ? '' : ' hollow') + '">' + esc(g.c) + '</div>';
         h += '<div class="ex"><div class="ex-name">' + esc(e[0]) + '</div><div class="ex-reps">' + esc(e[1]) + '</div>' +
-          (e[2] ? '<div class="ex-note">' + esc(e[2]) + '</div>' : '') + '</div><div class="sets">';
+          (e[2] ? '<div class="ex-note">' + esc(e[2]) + '</div>' : '') + liftHtml(day, e) + '</div><div class="sets">';
         for (var i = 0; i < count; i++, n++) {
           var lab = labels ? labels[i] : String(i + 1);
           h += '<button type="button" class="set' + (labels ? ' wide' : '') + '" data-i="' + n + '" data-g="' + gi + '" data-r="' + i + '" aria-pressed="' + (s[n] ? 'true' : 'false') +
@@ -447,6 +708,10 @@
     banner.hidden = frac !== 1;
     if (announce && was && frac === 1) banner.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
+
+  main.addEventListener('change', function (ev) {
+    var box = ev.target.closest('.lift'); if (box) saveLift(box);
+  });
 
   main.addEventListener('click', function (ev) {
     var btn = ev.target.closest('.set'); if (!btn) return;
