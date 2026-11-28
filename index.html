@@ -347,6 +347,25 @@
   .tips li { margin-top: 8px; }
   .tips li b { font-weight: 600; }
 
+  /* ── Weekly check-in ── */
+  .focus { margin-top: 18px; padding: 14px 16px; border-radius: 16px; background: var(--card); box-shadow: var(--shadow); border-left: 4px solid var(--gold); }
+  .focus small { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--gold); }
+  .focus p { margin: 4px 0 0; font-size: 16px; font-weight: 600; line-height: 1.35; overflow-wrap: anywhere; }
+  .ci-head { padding: 16px 16px 4px; }
+  .ci-head b { display: block; font-family: var(--display); font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+  .ci-head span { font-size: 13px; color: var(--muted); }
+  .ci-verdict { margin: 10px 16px 14px; font-size: 14px; line-height: 1.45; }
+  .ci-ask { padding: 14px 16px 16px; border-top: 1px solid var(--line); }
+  .ci-ask label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+  .ci-ask textarea {
+    width: 100%; min-height: 72px; border-radius: 12px; border: 0; padding: 10px 12px; resize: vertical;
+    background: var(--fill); color: var(--fg); font: inherit; font-size: 16px; line-height: 1.4;
+  }
+  .ci-ask .btn { width: 100%; margin-top: 10px; }
+  .ci-past { padding: 10px 16px; position: relative; font-size: 14px; }
+  .ci-past + .ci-past::before { content: ""; position: absolute; top: 0; right: 0; left: 16px; height: 1px; background: var(--line); }
+  .ci-past small { display: block; font-size: 12px; color: var(--muted); }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { animation: none !important; transition: none !important; }
   }
@@ -497,16 +516,34 @@
     for (var d in log) if (d < k && (!best || d > best)) best = d;
     return best ? log[best] : null;
   }
-  function lastText(name) {
+  /* Top of the rep range: '8 reps' -> 8, '8–10 reps' -> 10, '6 reps / leg' -> 6, 'To failure' -> null */
+  function repTop(txt) {
+    var m = /(\d+)\s*[–-]\s*(\d+)\s*(slow\s*)?reps/.exec(txt); if (m) return +m[2];
+    m = /^(\d+)\s*reps/.exec(txt); return m ? +m[1] : null;
+  }
+  /* Progressive overload: top of the range at the same weight two sessions in a row -> add 5 lb */
+  function nextWeight(name, top) {
+    if (!top) return null;
+    var log = lifts[name] || {}, t = today();
+    var ds = Object.keys(log).filter(function (d) { return d < t && log[d].w != null && log[d].r != null; }).sort();
+    if (ds.length < 2) return null;
+    var a = log[ds[ds.length - 2]], b = log[ds[ds.length - 1]];
+    return (a.r >= top && b.r >= top && b.w === a.w && b.w > 0) ? b.w + 5 : null;
+  }
+  function lastText(name, top) {
     var prev = lastBefore(name, today()), cur = (lifts[name] || {})[today()];
     if (!prev) return { t: cur ? 'First log' : 'No log yet', up: false };
     var up = !!(cur && cur.w != null && cur.r != null && (cur.w > prev.w || (cur.w === prev.w && cur.r > prev.r)));
-    return { t: (up ? '↑ beat last ' : 'Last ') + (prev.w != null ? prev.w : '–') + ' × ' + (prev.r != null ? prev.r : '–'), up: up };
+    var base = (prev.w != null ? prev.w : '–') + ' × ' + (prev.r != null ? prev.r : '–');
+    if (up) return { t: '↑ beat last ' + base, up: true };
+    var nw = nextWeight(name, top);
+    if (nw) return { t: '↑ Go up to ' + nw + ' lb today (hit ' + top + ' twice)', up: true };
+    return { t: 'Last ' + base, up: false };
   }
   function liftHtml(day, e) {
     if (!loggable(day, e)) return '';
-    var cur = (lifts[e[0]] || {})[today()] || {}, lt = lastText(e[0]);
-    return '<div class="lift" data-ex="' + esc(e[0]) + '">' +
+    var top = repTop(e[1]), cur = (lifts[e[0]] || {})[today()] || {}, lt = lastText(e[0], top);
+    return '<div class="lift" data-ex="' + esc(e[0]) + '" data-top="' + (top || '') + '">' +
       '<input class="wt" type="number" inputmode="decimal" step="0.5" min="0" placeholder="lb" aria-label="' + esc(e[0]) + ' weight in pounds" value="' + (cur.w != null ? cur.w : '') + '">' +
       '<span class="x">×</span>' +
       '<input class="reps" type="number" inputmode="numeric" step="1" min="0" placeholder="reps" aria-label="' + esc(e[0]) + ' reps" value="' + (cur.r != null ? cur.r : '') + '">' +
@@ -519,7 +556,7 @@
     if (isNaN(w) && isNaN(r)) delete lifts[name][k];
     else lifts[name][k] = { w: isNaN(w) ? null : w, r: isNaN(r) ? null : r };
     save(LIFT_KEY, lifts);
-    var lt = lastText(name), el = box.querySelector('.last');
+    var lt = lastText(name, +box.dataset.top || null), el = box.querySelector('.last');
     el.textContent = lt.t; el.classList.toggle('up', lt.up);
   }
 
@@ -640,7 +677,7 @@
     var more = document.getElementById('bwMore');
     if (more) more.addEventListener('click', function () { histOpen = !histOpen; showWeight(); });
     document.getElementById('exportBtn').addEventListener('click', function () {
-      var blob = new Blob([JSON.stringify({ app: 'mehanovic-fitness', v: 2, bodyweight: bw, lifts: lifts, daily: daily, schedule: sched }, null, 1)], { type: 'application/json' });
+      var blob = new Blob([JSON.stringify({ app: 'mehanovic-fitness', v: 2, bodyweight: bw, lifts: lifts, daily: daily, schedule: sched, checkins: checkins }, null, 1)], { type: 'application/json' });
       var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'mf-backup-' + t + '.json';
       document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
     });
@@ -657,6 +694,8 @@
           for (k in (data.bodyweight || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && typeof data.bodyweight[k] === 'number') bw[k] = data.bodyweight[k];
           for (k in (data.lifts || {})) { lifts[k] = lifts[k] || {}; for (var d in data.lifts[k]) lifts[k][d] = data.lifts[k][d]; }
           for (k in (data.daily || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k)) daily[k] = data.daily[k];
+          for (k in (data.checkins || {})) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && data.checkins[k] && typeof data.checkins[k].fix === 'string') checkins[k] = data.checkins[k];
+          save(CHECKIN_KEY, checkins);
           if (Array.isArray(data.schedule) && data.schedule.length === 7) { sched = data.schedule; save(SCHED_KEY, sched); }
           save(BW_KEY, bw); save(LIFT_KEY, lifts); save(DAILY_KEY, daily); showWeight(); paintPips();
           alert('Backup imported.');
@@ -716,6 +755,71 @@
   }
   function nowAvg() { var ks = bwDays(); return ks.length ? rollingAvg(ks[ks.length - 1]).v : START.w; }
 
+  /* ── Weekly check-in (Sundays; Monday and Tuesday catch a missed one) ── */
+  var CHECKIN_KEY = 'mf-checkins-v1';
+  var checkins = load(CHECKIN_KEY, {});  // { "2026-11-23": { fix: "...", at: "2026-11-29" } }  keyed by the week's Monday
+  function weekMon(k) { return addDays(k, -wdIndex(k)); }
+  function checkinDue() {
+    var t = today(), mon = weekMon(t), i = wdIndex(t);
+    if (i === 6 && !checkins[mon]) return mon;
+    if (i <= 1 && !checkins[addDays(mon, -7)] && addDays(mon, -1) >= START.d) return addDays(mon, -7);
+    return null;
+  }
+  function currentFocus() {
+    var mon = weekMon(today()), keys = Object.keys(checkins).sort().reverse();
+    for (var i = 0; i < keys.length; i++) if (keys[i] >= addDays(mon, -7) && checkins[keys[i]].fix) return checkins[keys[i]];
+    return null;
+  }
+  function weekSummary(mon) {
+    var sun = addDays(mon, 6), t = today(), out = {};
+    var a = avgRange(addDays(sun, -6), sun), b = avgRange(addDays(sun, -13), addDays(sun, -7));
+    out.avg = a ? a.v : null; out.change = a && b ? a.v - b.v : null; out.line = lineAt(sun);
+    var kc = [], pr = [], pts = 0, days = 0, done = 0, planned = 0;
+    for (var i = 0; i < 7; i++) {
+      var k = addDays(mon, i); if (k > t) break;
+      var d = daily[k] || {};
+      if (d.kcal != null) kc.push(d.kcal); if (d.prot != null) pr.push(d.prot);
+      pts += score(k); days++;
+      if (sched[i] !== 'rest') { planned++; if (d.workout) done++; }
+    }
+    function mean(x) { return x.length ? x.reduce(function (p, q) { return p + q; }, 0) / x.length : null; }
+    out.kcal = mean(kc); out.kcalDays = kc.length; out.prot = mean(pr);
+    out.pct = days ? Math.round(pts / (days * 6) * 100) : 0; out.sessions = done; out.planned = planned;
+    var best = null;
+    for (var name in lifts) {
+      var wk = 0, before = null, bd = '';
+      for (var dd in lifts[name]) {
+        var e = lifts[name][dd]; if (e.w == null) continue;
+        if (dd >= mon && dd <= sun) wk = Math.max(wk, e.w);
+        else if (dd < mon && dd > bd) { bd = dd; before = e.w; }
+      }
+      if (wk && before != null && wk - before > 0 && (!best || wk - before > best.gain)) best = { name: name, gain: wk - before, w: wk };
+    }
+    out.best = best;
+    return out;
+  }
+  function checkinHtml(mon) {
+    var s = weekSummary(mon), sun = addDays(mon, 6);
+    var h = '<div class="group"><div class="card"><div class="ci-head"><b>Sunday check-in</b><span>Week of ' + shortDate(mon) + ' to ' + shortDate(sun) + '</span></div><div class="tgt">' +
+      '<div><small>Weight change</small><b' + (s.change == null ? '' : s.change < 0 ? ' style="color:var(--gold)"' : ' style="color:var(--red)"') + '>' + (s.change == null ? '–' : (s.change > 0 ? '+' : '') + n1(s.change) + ' lb') + '</b></div>' +
+      '<div><small>7-day average</small><b>' + (s.avg == null ? '–' : n1(s.avg)) + '</b></div>' +
+      '<div><small>Avg calories</small><b' + (s.kcal != null && s.kcal > KCAL ? ' style="color:var(--red)"' : '') + '>' + (s.kcal == null ? 'not logged' : Math.round(s.kcal).toLocaleString()) + '</b></div>' +
+      '<div><small>Avg protein</small><b>' + (s.prot == null ? 'not logged' : Math.round(s.prot) + ' g') + '</b></div>' +
+      '<div><small>Checklist hit</small><b>' + s.pct + '%</b></div>' +
+      '<div><small>Sessions done</small><b>' + s.sessions + ' of ' + s.planned + '</b></div></div>';
+    var v = [];
+    if (s.avg != null) v.push(s.avg <= s.line + 0.3 ? 'You are on the line to 215 (target ' + n1(s.line) + ').' : 'You are ' + n1(s.avg - s.line) + ' lb above the line (target ' + n1(s.line) + ').');
+    if (s.change != null && s.change > -0.5 && s.avg > GOAL) v.push('Weight barely moved, so calories are the first suspect.');
+    if (s.kcal != null && s.kcal > KCAL) v.push('Calories averaged ' + Math.round(s.kcal - KCAL) + ' over target.');
+    if (s.kcalDays && s.kcalDays < 5) v.push('Only ' + s.kcalDays + ' days of calories logged. The unlogged days are usually the problem days.');
+    v.push(s.best ? 'Best lift: ' + s.best.name + ' up ' + s.best.gain + ' lb to ' + s.best.w + '.' : 'Log your lifts so next week shows strength progress.');
+    h += '<p class="ci-verdict">' + esc(v.join(' ')) + '</p>' +
+      '<div class="ci-ask"><label for="ciFix">What is the one thing to fix this week?</label>' +
+      '<textarea id="ciFix" maxlength="160" placeholder="e.g. Pack lunch every school day so I am not buying food at 3 pm"></textarea>' +
+      '<button type="button" class="btn" id="ciSave" data-week="' + mon + '">Save check-in</button></div></div></div>';
+    return h;
+  }
+
   function showPlan() {
     var t = today(), e = daily[t] || {}, avg = nowAvg();
     var daysLeft = Math.max(daysBetween(t, GOAL_DATE), 0), weeksLeft = daysLeft / 7;
@@ -733,6 +837,11 @@
     else if (diff <= 0.3) h += '<div class="status ahead"><b>On track' + (diff < -0.3 ? ', ' + n1(-diff) + ' lb ahead' : '') + '.</b> The line says ' + n1(line) + ' today. Keep doing exactly this.</div>';
     else h += '<div class="status behind"><b>' + n1(diff) + ' lb behind the line.</b> The line says ' + n1(line) + ' today. You need about ' + n1(need) + ' lb/week from here: tighten calories first, then add steps.</div>';
     h += '</div></div>';
+
+    /* Focus from the last check-in, and the check-in itself when it is due */
+    var due = checkinDue(), focus = currentFocus();
+    if (focus) h += '<div class="focus"><small>This week\'s focus</small><p>' + esc(focus.fix) + '</p></div>';
+    if (due) h += checkinHtml(due);
 
     /* Today */
     var list = items(t), sc = score(t);
@@ -793,6 +902,14 @@
     });
     h += '</div></div>';
 
+    /* Past check-ins */
+    var ck = Object.keys(checkins).sort().reverse().slice(0, 8);
+    if (ck.length) {
+      h += '<div class="group"><div class="group-head"><h3>Past check-ins</h3></div><div class="card">';
+      ck.forEach(function (k) { h += '<div class="ci-past"><small>Week of ' + shortDate(k) + '</small>' + esc(checkins[k].fix || '') + '</div>'; });
+      h += '</div></div>';
+    }
+
     /* Playbook */
     h += '<div class="group"><div class="group-head"><h3>Playbook</h3><span>how to actually hit it</span></div><div class="card"><ul class="tips">' +
       '<li><b>Weigh your food for 2 weeks.</b> Photo estimates miss oils, sauces and portions. A kitchen scale fixes that.</li>' +
@@ -823,6 +940,13 @@
       });
     }
     numIn('kcalIn', 'kcal'); numIn('protIn', 'prot');
+    var ciSave = document.getElementById('ciSave');
+    if (ciSave) ciSave.addEventListener('click', function () {
+      var fx = document.getElementById('ciFix'), txt = fx.value.trim();
+      if (!txt) { fx.focus(); return; }
+      checkins[ciSave.dataset.week] = { fix: txt, at: t }; save(CHECKIN_KEY, checkins);
+      showPlan(); window.scrollTo(0, 0);
+    });
     main.querySelectorAll('[data-sched]').forEach(function (sel) {
       sel.addEventListener('change', function () {
         sched[+sel.dataset.sched] = sel.value; save(SCHED_KEY, sched);
