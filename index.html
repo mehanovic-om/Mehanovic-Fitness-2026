@@ -12,17 +12,17 @@
 <style>
   /* Layout: one quiet 640px column. Glass segmented nav on top, a large-title day
      header with an activity ring, inset grouped lists per circuit, a floating
-     glass rest timer at the bottom. Montenegrin crimson and gold are the only color. */
+     glass rest timer at the bottom. Dark blue and gold are the only color. */
   :root {
-    --bg: #f5f5f7;
+    --bg: #eef2f8;
     --card: #ffffff;
-    --fg: #1d1d1f;
-    --muted: #6e6e73;
-    --line: rgba(0, 0, 0, 0.09);
-    --fill: rgba(118, 118, 128, 0.13);
-    --glass: rgba(245, 245, 247, 0.74);
+    --fg: #0b1a30;
+    --muted: #5b6b82;
+    --line: rgba(11, 26, 48, 0.09);
+    --fill: rgba(30, 58, 138, 0.10);
+    --glass: rgba(238, 242, 248, 0.74);
     --panel: rgba(255, 255, 255, 0.82);
-    --red: #b5121b;
+    --red: #1d3f8f;
     --gold: #9a7400;
     --on-red: #ffffff;
     --shadow: 0 1px 2px rgba(0,0,0,.04), 0 8px 24px rgba(0,0,0,.05);
@@ -32,19 +32,19 @@
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #000000; --card: #1c1c1e; --fg: #f5f5f7; --muted: #98989f;
-      --line: rgba(255,255,255,0.11); --fill: rgba(118,118,128,0.26);
-      --glass: rgba(10,10,12,0.72); --panel: rgba(36,36,40,0.82);
-      --red: #e0333c; --gold: #e2bd4a; --on-red: #ffffff;
+      --bg: #07111f; --card: #0f1e35; --fg: #f1f5fb; --muted: #94a3b8;
+      --line: rgba(148,180,255,0.12); --fill: rgba(100,130,190,0.22);
+      --glass: rgba(7,17,31,0.74); --panel: rgba(18,34,60,0.84);
+      --red: #2f6fe4; --gold: #e2bd4a; --on-red: #ffffff;
       --shadow: none; --float: 0 10px 40px rgba(0,0,0,.6);
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #000000; --card: #1c1c1e; --fg: #f5f5f7; --muted: #98989f;
-    --line: rgba(255,255,255,0.11); --fill: rgba(118,118,128,0.26);
-    --glass: rgba(10,10,12,0.72); --panel: rgba(36,36,40,0.82);
-    --red: #e0333c; --gold: #e2bd4a; --on-red: #ffffff;
+    --bg: #07111f; --card: #0f1e35; --fg: #f1f5fb; --muted: #94a3b8;
+    --line: rgba(148,180,255,0.12); --fill: rgba(100,130,190,0.22);
+    --glass: rgba(7,17,31,0.74); --panel: rgba(18,34,60,0.84);
+    --red: #2f6fe4; --gold: #e2bd4a; --on-red: #ffffff;
     --shadow: none; --float: 0 10px 40px rgba(0,0,0,.6);
     color-scheme: dark;
   }
