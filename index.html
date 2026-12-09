@@ -443,14 +443,14 @@
 <script>
 (function () {
   /* ── Program ── [name, reps, note, sets]  (sets: a count, or a list of labels) */
-  var LIFT_NOTE = 'On the big lifts, stop 1–2 reps short of failure. The rest timer starts on its own after each round: 2 min for compound circuits, 1 min for isolation.';
+  var LIFT_NOTE = 'Built for size: on the big lifts stop 1–2 reps short of failure, on isolation work go to 0–1 reps short. Lower every rep under control (about 2–3 sec) and use the full range, especially the stretch. The rest timer starts on its own after each round: 2 min for compound circuits, 1 min for isolation.';
   var DAYS = [
     { id: 'push', tab: 'Push', tag: 'Day 1', title: 'Push', sub: 'Chest · Shoulders · Triceps', done: 'Push day complete', noteBefore: LIFT_NOTE, groups: [
       { c: 'A', name: 'Chest & Side Delts', solid: true, ex: [['Bench Press', '8 reps', '', 3, 'c'], ['Lateral Raises', '12–15 reps', '', 3, 'i']] },
       { c: 'B', name: 'Shoulders & Chest', solid: true, ex: [['Shoulder Press', '8 reps', '', 3], ['Dumbbell Flyes', '10 reps', 'or cable flyes at different angles when possible', 3]] },
       { c: 'C', name: 'Upper Chest & Side Delts', solid: true, ex: [['Incline Dumbbell Press', '8–10 reps', 'flat bench only? use tight grip bench', 3, 'c'], ['Cable Lateral Raises', '12–15 reps', '', 3, 'i']] },
-      { c: 'D', name: 'Tricep Finisher', ex: [['Cable Overhead Extensions', '10–12 reps', 'deep stretch at the bottom', 3], ['Tricep Pushdowns', '10–12 reps', '', 3]] },
-      { c: 'E', name: 'Final', ex: [['Push Ups', 'To failure', '', ['Set 1']]] }
+      { c: 'D', name: 'Triceps & Lower Chest', solid: true, ex: [['Dips', '6–10 reps', 'torso fairly upright, upper arms to parallel; add weight once 10 is easy, use the assisted machine if needed', 3, 'c'], ['Cable Overhead Extensions', '10–12 reps', 'deep stretch at the bottom', 3, 'i']] },
+      { c: 'E', name: 'Tricep Finisher', ex: [['Tricep Pushdowns', '12–15 reps', 'last set to failure', 3]] }
     ]},
     { id: 'pull', tab: 'Pull', tag: 'Day 2', title: 'Pull', sub: 'Back · Traps · Biceps', done: 'Pull day complete', noteBefore: LIFT_NOTE, groups: [
       { c: 'A', name: 'Vertical & Horizontal Pull', solid: true, ex: [['Pull-Ups', '6 reps', '', 3], ['Dumbbell Rows', '8 reps', '', 3]] },
@@ -461,7 +461,7 @@
     ]},
     { id: 'legs', tab: 'Legs', tag: 'Day 3', title: 'Legs', sub: 'Quads · Hamstrings · Calves', done: 'Leg day complete', noteBefore: LIFT_NOTE, groups: [
       { c: 'A', name: 'Quads, Calves & Hamstrings', solid: true, ex: [['Barbell Squat', '6 reps', '', 3], ['Calf Raises', '12 reps', 'on a plate edge, pause in the bottom stretch, finish with bottom-half reps', 4], ['Leg Curls', '10–12 reps', 'one leg at a time with the ankle strap', 4]] },
-      { c: 'B', name: 'Hinge & Unilateral', solid: true, ex: [['Romanian Deadlifts', '8 reps', 'bar close to the legs, push the hips back until you feel the hamstrings stretch', 3], ['Walking Lunges', '6 reps / leg', '', 3]] },
+      { c: 'B', name: 'Hinge & Unilateral', solid: true, ex: [['Romanian Deadlifts', '8 reps', 'bar close to the legs, push the hips back until you feel the hamstrings stretch', 3], ['Walking Lunges', '8–10 reps / leg', 'longer steps and a slight forward lean for more glute', 3]] },
       { c: 'C', name: 'Quad & Glute Isolation', ex: [['Leg Extensions', '12–15 reps', '', 3], ['Glute Extensions', '12–15 reps', '', 3]] },
       { c: 'D', name: 'Hamstring Finisher', ex: [['Nordic Curls', '4–8 slow reps', 'heels under the loaded bar, lower as slowly as you can', 3]] }
     ]},
@@ -469,7 +469,7 @@
       noteAfter: 'Lower volume by design. This is the second time each muscle gets trained this week, so focus on quality reps, not chasing PRs.', groups: [
       { c: 'A', name: 'Lower & Push', solid: true, ex: [['Barbell Squat', '6 reps', '', 2], ['Bench Press', '8 reps', '', 2]] },
       { c: 'B', name: 'Hamstrings & Pull', solid: true, ex: [['Leg Curls', '10–12 reps', '', 3], ['Weighted Pull-Ups / Rows', '6 reps', '', 2]] },
-      { c: 'C', name: 'Upper Body Isolation', ex: [['Shoulder Press', '8 reps', '', 2], ['Hammer Curls', '12 reps', '', 2], ['Tricep Pushdowns', '10 reps', '', 2], ['Calf Raises', '12 reps', '', 3]] }
+      { c: 'C', name: 'Upper Body Isolation', ex: [['Lateral Raises', '12–15 reps', 'side delts make the shoulders look wide, so they get a second hit', 3], ['Hammer Curls', '12 reps', '', 2], ['Tricep Pushdowns', '10 reps', '', 2], ['Calf Raises', '12 reps', '', 3]] }
     ]},
     { id: 'cardio', tab: 'Cardio', tag: 'Fat loss engine', title: 'Cardio', sub: 'Easy, steady, every week', done: 'Cardio done', noRest: true,
       noteBefore: 'Zone 2 means you can still talk in full sentences. It burns fat without eating into recovery from lifting, so keep it easy. Steps matter more than any single session.', groups: [
@@ -478,7 +478,7 @@
     ]},
     { id: 'abs', tab: 'Abs', tag: 'Every other day', title: 'Abs', sub: '8–10 min · 2–3 rounds', done: 'Abs done',
       noteBefore: 'Run as a circuit with no rest between exercises. Rest 60–90 sec between rounds.', groups: [
-      { c: '', name: '2–3 rounds', label: 'Circuit', rest: 90, ex: [['Plank', '45–60 sec', '', 3], ['Hanging Leg Raises', '10–12 reps', '', 3], ['Ab Wheel Rollouts', '8–10 reps', '', 3], ['Bicycle Crunches', '20 reps', '', 3], ['Dead Bug', '10 reps / side', '', 3]] }
+      { c: '', name: '2–3 rounds', label: 'Circuit', rest: 90, ex: [['Plank', '45–60 sec', '', 3], ['Hanging Leg Raises', '10–12 reps', '', 3], ['Ab Wheel Rollouts', '8–10 reps', '', 3], ['Cable Crunches', '12–15 reps', 'round the spine, ribs to hips; add weight over time', 3], ['Dead Bug', '10 reps / side', '', 3]] }
     ]}
   ];
 
