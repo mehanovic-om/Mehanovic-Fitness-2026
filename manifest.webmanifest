@@ -1,0 +1,11 @@
+{
+  "name": "Operation Omer 5000",
+  "short_name": "Op Omer 5000",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0a1733",
+  "theme_color": "#0a1733",
+  "icons": [{ "src": "icon-180.jpg", "sizes": "180x180", "type": "image/jpeg" }]
+}
